@@ -36,9 +36,10 @@ ol{margin:0;padding-left:20px}li{margin:6px 0}
     <h2 id="otherTitle">Ábrelo en Safari</h2>
     <p id="otherMsg" style="margin:0 0 10px"></p>
     <ol>
-      <li>Toca <b>Copiar enlace</b></li>
-      <li>Abre <b>Safari</b> y pega el enlace en la barra de direcciones</li>
+      <li>Toca <b>Abrir en Safari</b></li>
+      <li>Si no se abre, toca <b>Copiar enlace</b>, abre <b>Safari</b> y pégalo en la barra de direcciones</li>
     </ol>
+    <p id="fallbackMsg" style="margin:10px 0 0;color:#b34700;font-weight:600" hidden>No se abrió Safari. Copia el enlace y pégalo allí.</p>
   </div>
 
   <div id="steps" class="card" hidden>
@@ -56,7 +57,8 @@ ol{margin:0;padding-left:20px}li{margin:6px 0}
     <p style="margin:0">Este prototipo está pensado para iPhone. Escanea el código QR con la cámara de tu celular.</p>
   </div>
 
-  <button id="copy" class="btn p" hidden>Copiar enlace</button>
+  <button id="safari" class="btn p" hidden>Abrir en Safari</button>
+  <button id="copy" class="btn s" hidden>Copiar enlace</button>
   <a id="open" class="btn s" href="https://frankuxdesign.github.io/dropi-app-prototipo/">Abrir prototipo</a>
   <div class="small">Si ya lo instalaste, ábrelo desde el ícono Dropi.</div>
 </main>
@@ -75,11 +77,24 @@ ol{margin:0;padding-left:20px}li{margin:6px 0}
   } else if (safari) {
     $('steps').hidden = false;
   } else {
-    $('other').hidden = false; $('copy').hidden = false;
+    $('other').hidden = false; $('safari').hidden = false; $('copy').hidden = false; $('open').hidden = true;
     $('otherMsg').textContent = inApp
       ? 'Este navegador interno no permite instalar la app.'
       : 'Para instalarla como app, usa Safari.';
   }
+
+  $('safari').addEventListener('click', function(){
+    var left = false;
+    var onHide = function(){ if (document.hidden) left = true; };
+    document.addEventListener('visibilitychange', onHide);
+    window.addEventListener('pagehide', function(){ left = true; });
+    // esquema no oficial de iOS para abrir una URL en Safari
+    location.href = 'x-safari-https://' + URL_PROTO.replace(/^https?:\/\//, '');
+    setTimeout(function(){
+      document.removeEventListener('visibilitychange', onHide);
+      if (!left) { $('fallbackMsg').hidden = false; $('copy').className = 'btn p'; $('safari').className = 'btn s'; }
+    }, 1800);
+  });
 
   $('copy').addEventListener('click', function(){
     var b = this, ok = function(){ b.textContent = '¡Copiado! Ahora pégalo en Safari'; };
